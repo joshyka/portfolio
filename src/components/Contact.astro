@@ -1,0 +1,49 @@
+---
+/** Contact: one row of symbols, and the CV once there is a file for it. */
+import linkedin from 'devicon/icons/linkedin/linkedin-plain.svg?raw';
+import { siGithub } from 'simple-icons';
+import { site } from '../data/site';
+/** The symbol for each link, in the text colour. A link without one shows its name. */
+const symbols: Record<string, string> = { LinkedIn: linkedin, GitHub: siGithub.svg };
+---
+
+<section id="contact">
+  <div class="wrap">
+    <h2>Say hello!</h2>
+    <p class="ask">{site.invite}</p>
+    <div class="row">
+      {site.cv && <a class="pill bg-ink px-5! text-[15px] text-white hover:bg-black" href={site.cv} target="_blank" rel="noopener">Read my CV</a>}
+      <div class="links">
+        {site.links.map((l) => <a href={l.url} target="_blank" rel="noopener" aria-label={l.label} title={l.label}>{symbols[l.label] ? <Fragment set:html={symbols[l.label]} /> : l.label}</a>)}
+      </div>
+    </div>
+    <footer>
+      <p>© {new Date().getFullYear()}</p>
+      <a class="link" href="#top">Back to top</a>
+    </footer>
+  </div>
+</section>
+
+<style>
+  /* A small square that grows to the width of the page. */
+  #contact { margin-top: clamp(6rem, 16svh, 9rem); padding-block: clamp(4rem, 11svh, 6.5rem) 0; background: var(--color-peach); }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Written out in full: the build folds a shorthand and a timeline into a rule that browsers reject. */
+      #contact { animation-name: grow; animation-timing-function: linear; animation-fill-mode: both; view-timeline-name: --say; animation-timeline: --say; animation-range: entry 5% entry 80%; }
+      /* The words wait until there is room for them. */
+      .wrap { animation-name: words; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --say; animation-range: entry 66% entry 90%; }
+    }
+  }
+  @keyframes words { from { opacity: 0; } }
+  @keyframes grow { from { clip-path: inset(0 38% 62% 38% round 48px); } to { clip-path: inset(0 0 0 0 round 0); } }
+  footer { display: flex; align-items: center; justify-content: space-between; margin-top: clamp(3rem, 9svh, 5rem); padding-block: 1.25rem; border-top: 1px solid rgb(21 23 26 / 0.25); font-size: 15px; }
+  h2 { font-size: clamp(1.35rem, 2.2vw, 1.65rem); letter-spacing: -0.03em; }
+  .ask { margin-top: 0.5rem; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.5rem; }
+  .links { display: flex; gap: 0.5rem; margin-left: -8px; }
+  .links a { display: grid; place-items: center; min-width: 44px; min-height: 44px; transition: transform 0.2s; }
+  .links a:hover { transform: translateY(-2px); }
+  .links :global(svg) { width: 28px; height: 28px; fill: currentColor; }
+  .links :global(svg *) { fill: currentColor; }
+</style>

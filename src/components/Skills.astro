@@ -1,0 +1,47 @@
+---
+/** One row for each area, in the order of the work: write it, move the data, run it, watch it. */
+import ToolIcon from './ToolIcon.astro';
+import { site } from '../data/site';
+---
+
+<section id="skills">
+  <h2 class="display">Skills</h2>
+  <div class="rows" data-skills>
+    {site.skills.map((g) => (
+      <div class="area">
+        <h3>{g.area}</h3>
+        <ul>{g.tools.map((t) => <li><ToolIcon name={t} /><span>{t}</span></li>)}</ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  /* The menu lands a little lower, so the whole list fits on a laptop. */
+  section { padding-top: clamp(5rem, 14svh, 8rem); scroll-margin-top: -3rem; }
+  h2 { margin-bottom: 1.75rem; }
+  .area { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); align-items: center; gap: 1rem 2rem; padding-block: 1.2rem 1.3rem; border-top: 1px solid var(--color-rule); }
+  .area:last-child { border-bottom: 1px solid var(--color-rule); }
+  h3 { font-size: 1.25rem; letter-spacing: -0.025em; line-height: 1.25; }
+  /* The same six columns in every row, so the logos line up. */
+  ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem 0.25rem; }
+  li { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; text-align: center; font-size: 14px; letter-spacing: -0.02em; line-height: 1.25; }
+  /* Plain logos without a box, so they don't look like buttons. */
+  .area :global(.icon) { width: 44px; height: 44px; border: 0; background: none; }
+  .area :global(.icon img) { width: 36px; height: 36px; }
+  .area :global(.icon svg) { width: 32px; height: 32px; stroke-width: 1.5; }
+
+  @media (max-width: 899px) {
+    .area { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; padding-block: 1.5rem; }
+  }
+  @media (max-width: 599px) {
+    h2 { margin-bottom: 1.75rem; }
+    h3 { font-size: 1.15rem; }
+    ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
+
+<script>
+  import { startSkills } from '../scripts/skills';
+  startSkills();
+</script>

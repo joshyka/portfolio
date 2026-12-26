@@ -1,0 +1,52 @@
+---
+/**
+ * The logo of each tool, unmodified, from Devicon (MIT), Simple Icons (CC0) and LobeHub Icons (MIT).
+ * The logos belong to their owners. Skills that are not products get a plain line icon from Lucide.
+ */
+import { Database, ScrollText, Wrench } from '@lucide/astro';
+import { siClaudecode, siDatabricks, siGithubcopilot } from 'simple-icons';
+import ansible from 'devicon/icons/ansible/ansible-original.svg?raw';
+import aws from 'devicon/icons/amazonwebservices/amazonwebservices-original.svg?raw';
+import bash from 'devicon/icons/bash/bash-original.svg?raw';
+import cpp from 'devicon/icons/cplusplus/cplusplus-original.svg?raw';
+import docker from 'devicon/icons/docker/docker-original.svg?raw';
+import actions from 'devicon/icons/githubactions/githubactions-original.svg?raw';
+import git from 'devicon/icons/git/git-original.svg?raw';
+import gitlab from 'devicon/icons/gitlab/gitlab-original.svg?raw';
+import go from 'devicon/icons/go/go-original-wordmark.svg?raw';
+import grafana from 'devicon/icons/grafana/grafana-original.svg?raw';
+import javascript from 'devicon/icons/javascript/javascript-original.svg?raw';
+import kafka from 'devicon/icons/apachekafka/apachekafka-original.svg?raw';
+import otel from 'devicon/icons/opentelemetry/opentelemetry-original.svg?raw';
+import prometheus from 'devicon/icons/prometheus/prometheus-original.svg?raw';
+import python from 'devicon/icons/python/python-original.svg?raw';
+import codex from '@lobehub/icons-static-svg/icons/codex-color.svg?raw';
+import linux from '../assets/linux.png?inline';
+
+type Props = { name: string };
+const { name } = Astro.props;
+
+const svg = (code: string) => `data:image/svg+xml,${encodeURIComponent(code)}`;
+/** Simple Icons are one colour; this applies the brand's own. */
+const single = (icon: { svg: string; hex: string }) => svg(icon.svg.replace('<svg ', `<svg fill="#${icon.hex}" `));
+
+const logos: Record<string, string> = {
+  Kafka: svg(kafka), Databricks: single(siDatabricks), 'AWS S3': svg(aws),
+  OpenTelemetry: svg(otel), Prometheus: svg(prometheus), Grafana: svg(grafana),
+  Python: svg(python), 'C/C++': svg(cpp), Go: svg(go), Bash: svg(bash), JavaScript: svg(javascript),
+  Linux: linux, Docker: svg(docker), Ansible: svg(ansible), Git: svg(git), 'GitLab CI': svg(gitlab), 'GitHub Actions': svg(actions),
+  'Claude Code': single(siClaudecode), Codex: svg(codex), 'GitHub Copilot': single(siGithubcopilot),
+};
+const lines: Record<string, typeof Wrench> = {
+  Loki: ScrollText, SQL: Database,
+};
+const logo = logos[name];
+const Line = lines[name] ?? Wrench;
+---
+
+<span class="icon" aria-hidden="true">{logo ? <img src={logo} alt="" width="24" height="24" /> : <Line size={21} stroke-width={1.75} />}</span>
+
+<style>
+  .icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--color-rule); background: #fff; color: var(--color-ink); }
+  img { width: 24px; height: 24px; object-fit: contain; }
+</style>

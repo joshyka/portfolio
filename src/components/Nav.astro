@@ -1,0 +1,107 @@
+---
+import { site } from '../data/site';
+const links = [['about', 'About'], ['work', 'Work'], ['skills', 'Skills'], ['education', 'Education'], ['contact', 'Contact']];
+---
+
+<header class="bar" data-nav>
+  <div class="wrap row">
+    <a class="logo" href="#top" aria-label={`${site.name}, back to top`}>
+      <svg viewBox="0 0 37.500 24" height="25" aria-hidden="true">
+        <path d="M10 3.500v12.500a4 4 0 0 1-8 0M22 3.500v12.500a4 4 0 0 1-8 0M35.500 7a4.300 4.300 0 0 0-4.300-4h-.7a4.250 4.250 0 0 0 0 8.500h1a4.250 4.250 0 0 1 0 8.500h-.9a4.500 4.500 0 0 1-4.500-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+    <nav class="links" aria-label="Main">
+      <span class="here" data-here></span>
+      {links.map(([id, label]) => <a href={`#${id}`} data-link>{label}</a>)}
+    </nav>
+    <button class="menu" data-menu-button aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
+  </div>
+  <nav class="sheet" id="menu" data-sheet aria-label="Menu" inert>
+    {links.map(([id, label]) => <a href={`#${id}`} data-link>{label}</a>)}
+  </nav>
+</header>
+
+<style>
+  .bar { position: fixed; inset: 0 0 auto; z-index: 20; transition: background 0.3s, box-shadow 0.3s; }
+  /* Clear at the top of the page, solid once something scrolls beneath it. */
+  .bar[data-solid] { background: rgb(255 255 255 / 0.86); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 1px 0 rgb(21 23 26 / 0.07); }
+  .bar[data-open] { background: #fff; }
+  .row { display: flex; align-items: center; justify-content: space-between; height: 4rem; }
+  .logo { display: inline-flex; align-items: center; min-height: 44px; }
+  .links { position: relative; display: flex; padding: 4px; border-radius: 99px; background: rgb(21 23 26 / 0.045); }
+  .links a { position: relative; display: inline-flex; align-items: center; height: 36px; padding-inline: 1rem; border-radius: 99px; font-size: 15px; color: var(--color-dim); transition: color 0.2s; }
+  .links a:hover, .links a[aria-current] { color: var(--color-ink); }
+  .here { position: absolute; top: 4px; left: 0; width: 0; height: 36px; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px rgb(21 23 26 / 0.14); opacity: 0; transition: transform 0.4s cubic-bezier(0.3, 1.2, 0.4, 1), width 0.4s cubic-bezier(0.3, 1.2, 0.4, 1), opacity 0.2s; }
+
+  .menu, .sheet { display: none; }
+  @media (max-width: 767px) {
+    .row { height: 3.5rem; }
+    .links { display: none; }
+      .menu { position: relative; display: block; width: 44px; height: 44px; margin-right: -12px; cursor: pointer; }
+    .menu i { position: absolute; left: 12px; top: 21px; width: 20px; height: 2px; border-radius: 2px; background: var(--color-ink); transition: transform 0.3s; }
+    .menu i:first-child { transform: translateY(-3.5px); }
+    .menu i:last-child { transform: translateY(3.5px); }
+    [data-open] .menu i:first-child { transform: rotate(45deg); }
+    [data-open] .menu i:last-child { transform: rotate(-45deg); }
+    .row { position: relative; z-index: 1; }
+    /* A small card that grows out of the button. Its wide pale shadow softens the page behind it. */
+    .sheet { display: block; position: absolute; top: calc(100% + 0.25rem); right: 0.75rem; width: 13.5rem; padding: 0.5rem; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px rgb(21 23 26 / 0.06), 0 24px 50px -12px rgb(21 23 26 / 0.28), 0 0 0 200vmax rgb(255 255 255 / 0.62); transform-origin: calc(100% - 1.25rem) 0; opacity: 0; visibility: hidden; transform: scale(0.86) translateY(-6px); transition: opacity 0.16s, transform 0.3s cubic-bezier(0.25, 1.25, 0.4, 1), visibility 0.16s; }
+    [data-open] .sheet { opacity: 1; visibility: visible; transform: none; }
+    .sheet a { display: flex; align-items: center; min-height: 48px; padding-inline: 0.95rem; border-radius: 14px; font-size: 17px; font-weight: 500; letter-spacing: -0.015em; }
+    .sheet a:active { background: var(--color-mist); }
+    .sheet a[aria-current] { background: var(--color-mist); }
+    .sheet a[aria-current]::after { content: ''; width: 8px; height: 8px; margin-left: auto; border-radius: 3px; background: var(--color-signal); }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-nav]')!;
+  const here = bar.querySelector<HTMLElement>('[data-here]')!;
+  const links = [...bar.querySelectorAll<HTMLAnchorElement>('[data-link]')];
+  const button = bar.querySelector<HTMLButtonElement>('[data-menu-button]')!;
+  const sheet = bar.querySelector<HTMLElement>('[data-sheet]')!;
+  const sections = ['top', 'about', 'work', 'skills', 'education', 'contact'].map((id) => document.getElementById(id)!);
+
+  function update() {
+    bar.toggleAttribute('data-solid', scrollY > 8);
+    const eye = innerHeight * 0.4;
+    let now = sections.filter((s) => s.getBoundingClientRect().top <= eye).at(-1)?.id;
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) now = 'contact';
+    let shown = false;
+    for (const a of links) {
+      const on = a.hash === `#${now}`;
+      if (on) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+      if (on && a.offsetWidth && !sheet.contains(a)) {
+        here.style.width = `${a.offsetWidth}px`;
+        here.style.transform = `translateX(${a.offsetLeft}px)`;
+        shown = true;
+      }
+    }
+    here.style.opacity = shown ? '1' : '0';
+  }
+  let waiting = false;
+  const later = () => {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(() => { waiting = false; update(); });
+  };
+  addEventListener('scroll', later, { passive: true });
+  addEventListener('resize', later);
+  void document.fonts.ready.then(update);
+  update();
+
+  const open = (on: boolean) => {
+    bar.toggleAttribute('data-open', on);
+    button.setAttribute('aria-expanded', String(on));
+    sheet.inert = !on;
+  };
+  button.addEventListener('click', () => open(!bar.hasAttribute('data-open')));
+  bar.addEventListener('click', (e) => e.target instanceof HTMLAnchorElement && open(false));
+  document.addEventListener('pointerdown', (e) => !bar.contains(e.target as Node) && open(false));
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !bar.hasAttribute('data-open')) return;
+    open(false);
+    button.focus();
+  });
+</script>

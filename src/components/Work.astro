@@ -1,0 +1,102 @@
+---
+/** The career drawn like a git graph: every job is a branch, and the current one is still open. */
+import CompanyLogo from './CompanyLogo.astro';
+import { site } from '../data/site';
+const { jobs, thesis } = site;
+const rows = [...jobs, { ...thesis, role: `Master thesis: ${thesis.title}` }];
+---
+
+<section id="work">
+  <div class="head">
+    <h2 class="display">Work</h2>
+    <button class="toggle" data-career-toggle aria-label="Pause work animation">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+        <path class="pause" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z" /><path class="play" d="M8 4.500v15l12-7.500z" />
+      </svg>
+    </button>
+  </div>
+  <div class="path" data-graph>
+    <svg class="graph" data-lines aria-hidden="true"></svg>
+    {rows.map((job, i) => {
+      const last = i === rows.length - 1;
+      return (
+        <article data-stop>
+          <CompanyLogo company={job.company} logo={job.logo} />
+          <div class="text">
+            <h3>{job.company}</h3>
+            <p class="role">{job.role}</p>
+            {last && <a class="read" href={thesis.url} target="_blank" rel="noopener">Link to my thesis</a>}
+          </div>
+          <p class="when">
+            <span class="date">{job.period}</span>
+            <span class="place">{job.place}</span>
+          </p>
+          {last && (
+            <a class="paper" href={thesis.url} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" title="Link to my thesis">
+              <img src={thesis.cover} alt="" width="800" height="1104" loading="lazy" />
+            </a>
+          )}
+        </article>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  /* This section has no space above its heading, so stop earlier than the bar. */
+  #work { scroll-margin-top: 3.5rem; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+  .toggle { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #eef0f2; cursor: pointer; }
+  .toggle:hover { background: var(--color-rule); }
+  .play, .toggle[data-paused] .pause { display: none; }
+  .toggle[data-paused] .play { display: block; }
+
+  /* The branches. career.ts draws them to fit the rows. */
+  .path { position: relative; }
+  .graph { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .graph :global(path) { fill: none; stroke-linecap: round; }
+  .graph :global(.main) { stroke: #c3c8cf; stroke-width: 2.5; }
+  .graph :global(.branch) { stroke-width: 2.5; opacity: 0.42; }
+  .graph :global(.lit) { stroke-width: 4; }
+  .graph :global(.fork) { fill: #fff; stroke: #a9afb7; stroke-width: 2.5; transform-box: fill-box; transform-origin: center; }
+  .graph :global(.node) { fill: #fff; stroke-width: 3; transform-box: fill-box; transform-origin: center; transition: scale 0.5s cubic-bezier(0.3, 1.5, 0.5, 1), fill 0.3s; }
+  .graph :global(.node[data-active]) { scale: 1.25; }
+  /* Drawn from the first job at the bottom up to today. */
+  .graph :global([data-draw]) { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .graph :global([data-pop]) { scale: 0; }
+  .path[data-go] .graph :global([data-draw]) { stroke-dashoffset: 0; transition: stroke-dashoffset var(--time) cubic-bezier(0.45, 0, 0.55, 1) var(--wait); }
+  .path[data-go] .graph :global([data-pop]) { scale: 1; transition: scale 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) var(--wait); }
+
+  article { display: grid; grid-template-columns: auto minmax(0, 1fr) 15.5rem; column-gap: 1.25rem; align-items: start; padding: 1.5rem 0 1.5rem 6rem; }
+  h3 { font-size: 1.75rem; line-height: 1.15; }
+  .role { margin-top: 0.3rem; max-width: 30rem; font-size: 1.06rem; line-height: 1.45; color: var(--color-dim); text-wrap: pretty; }
+  .read { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.5rem; font-weight: 500; text-decoration: underline; text-decoration-color: var(--color-signal); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .when { display: grid; justify-items: start; gap: 0.55rem; font-size: 0.97rem; line-height: 1.3; }
+  .date { padding: 0.4rem 0.85rem; border-radius: 99px; background: #eef0f2; font-weight: 500; letter-spacing: -0.01em; transition: background 0.5s, color 0.5s; }
+  article[data-active] .date { background: #fbdfd0; color: #8a3203; }
+  .place { padding-left: 0.85rem; color: var(--color-dim); }
+  .paper { grid-column: 3; margin-top: 1rem; width: 9rem; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px rgb(21 23 26 / 0.1), 0 18px 32px -16px rgb(21 23 26 / 0.35); transition: translate 0.3s, box-shadow 0.3s; }
+  .paper:hover { translate: 0 -4px; box-shadow: 0 0 0 1px rgb(21 23 26 / 0.12), 0 26px 38px -16px rgb(21 23 26 / 0.42); }
+  .paper img { display: block; width: 100%; height: auto; }
+
+  /* The thesis: its cover stands beside the title and link. */
+  @media (min-width: 768px) { article:last-child .text, article:last-child :global(.logo) { grid-row: 1 / span 2; } article:last-child { padding-bottom: 0.5rem; } }
+  @media (max-width: 767px) {
+    .head { margin-bottom: 1rem; }
+    article { grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; padding: 1.5rem 0 1.5rem 3.9rem; }
+    .when { grid-column: 1 / -1; grid-row: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.85rem; margin-bottom: 0.9rem; font-size: 0.94rem; }
+    .place { padding-left: 0; }
+    h3 { font-size: 1.35rem; }
+    .role { margin-top: 0.2rem; font-size: 1rem; }
+    .paper { grid-column: 2; margin-top: 0.9rem; width: 9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .graph :global([data-draw]), .path[data-go] .graph :global([data-draw]) { stroke-dashoffset: 0; transition: none; }
+    .graph :global([data-pop]), .path[data-go] .graph :global([data-pop]) { scale: 1; transition: none; }
+  }
+</style>
+
+<script>
+  import { startCareer } from '../scripts/career';
+  startCareer();
+</script>

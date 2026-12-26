@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+@theme {
+  --font-sans: 'Geist Variable', -apple-system, system-ui, sans-serif;
+  --color-paper: #ffffff;
+  --color-mist: #f5f6f8; /* cards and controls */
+  --color-rule: #dfe2e6;
+  --color-ink: #15171a;
+  --color-dim: #5b6068; /* second level text */
+  --color-signal: #e8703a; /* the one colour on the site */
+  --color-peach: #fbd9c4; /* the closing block */
+}
+
+@layer base {
+  /* Two weights on the whole site: regular for reading, medium for everything that leads. */
+  b, strong { font-weight: 500; }
+  html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 2.5rem; background: #fff; }
+  body { @apply bg-paper text-ink font-sans text-[17px] leading-normal antialiased; overflow-x: clip; }
+  h1, h2, h3 { @apply font-medium tracking-[-0.035em] text-balance leading-[1.1]; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+}
+
+@utility wrap { @apply mx-auto w-full max-w-[1120px] px-5 sm:px-8; }
+@utility display { font-size: clamp(2rem, 4.2vw, 3.25rem); }
+@utility pill { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-6 font-medium transition-colors; }
+@utility link { @apply inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

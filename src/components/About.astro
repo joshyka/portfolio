@@ -1,0 +1,150 @@
+---
+/**
+ * One sentence about the work, and it shows what it says. Four frames are captured, one for each
+ * sensor. One of them travels through the sentence: it is checked, and then delivered. A line below follows it, from point to point.
+ */
+import { site } from '../data/site';
+const parts = site.about.lead.split(/(\{\w+\}[,.]?)/).filter(Boolean);
+---
+
+<section id="about" class="py-20 sm:py-24">
+  <div class="wrap" data-about>
+    <h2 class="display">About</h2>
+    <p class="lead" data-lead>
+      {parts.map((part) => {
+        const word = part.match(/^\{(\w+)\}(.*)$/);
+        if (!word) return part;
+        return (
+          <span class="word">
+            {word[1] === 'capture' && <span class="mini capture" aria-hidden="true"><i /><i /><i /><i data-stop-at /></span>}
+            {word[1] === 'validate' && (
+              <span class="mini validate" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" data-stop-at><rect class="box" x="1" y="1" width="22" height="22" rx="6.500" /><path class="tick" d="M6.500 12.500l3.700 3.700 7.300-8" pathLength="1" /></svg>
+              </span>
+            )}
+            {word[1] === 'deliver' && <span class="mini deliver" aria-hidden="true"><i /><i /><i data-stop-at /></span>}
+            {word[1]}{word[2]}
+          </span>
+        );
+      })}
+      <b class="traveller" data-traveller aria-hidden="true"></b>
+    </p>
+    <p class="text">{site.about.text}</p>
+    <ul>{site.about.focus.map((f, i) => <li style={`--i:${i}`}><i aria-hidden="true"></i>{f}</li>)}</ul>
+  </div>
+</section>
+
+<style>
+  .lead { position: relative; margin-top: clamp(1.25rem, 2.6vw, 2rem); font-size: clamp(1.6rem, 3.5vw, 2.65rem); line-height: 1.32; letter-spacing: -0.035em; text-wrap: pretty; }
+  .word { white-space: nowrap; }
+  .mini { display: inline-flex; align-items: center; gap: 0.1em; margin: 0 0.16em 0 0.06em; vertical-align: -0.02em; }
+  .mini i, .traveller { display: block; width: 0.4em; height: 0.4em; border-radius: 26%; }
+  .capture i { background: var(--color-signal); }
+  .validate { vertical-align: -0.09em; }
+  .validate svg { width: 0.72em; height: 0.72em; }
+  .deliver i { background: var(--color-signal); }
+  .deliver i:nth-child(1) { opacity: 0.22; }
+  .deliver i:nth-child(2) { opacity: 0.5; }
+  .traveller { position: absolute; left: 0; top: 0; background: var(--color-signal); opacity: 0; pointer-events: none; }
+
+  .text { max-width: 44rem; text-wrap: pretty; margin-top: 1.5rem; color: var(--color-dim); }
+  /* Four frames on one line, like the tracks on the first screen. */
+  ul { display: grid; margin-top: 2.25rem; }
+  li { position: relative; padding: 0 0 1.75rem 2rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; }
+  li:last-child { padding-bottom: 0; }
+  li i { position: absolute; left: 0; top: 0.18em; width: 16px; height: 16px; border-radius: 26%; background: var(--color-signal); }
+  li::before { content: ''; position: absolute; left: 7px; top: calc(0.18em + 21px); bottom: calc(5px - 0.18em); width: 2px; border-radius: 2px; background: #c3c8cf; transform-origin: 0 0; }
+  li:last-child::before { display: none; }
+  @media (min-width: 768px) {
+    ul { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 3rem; }
+    li, li:last-child { padding: 2.1rem 1.5rem 0 0; }
+    li i { top: 0; }
+    li::before { left: 24px; right: 8px; top: 7px; bottom: auto; width: auto; height: 2px; }
+    /* The last line goes on and fades out. */
+    li:last-child::before { display: block; right: 0; background: linear-gradient(90deg, #c3c8cf, transparent); }
+  }
+  .box { fill: var(--color-signal); stroke: var(--color-signal); stroke-width: 1.5; }
+  .tick { stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+
+  /* The order: 0.4s captured, 1.6s checked, 2.8s delivered. About.astro's script moves the frame between them. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-about]:not([data-go]) .capture i { opacity: 0; }
+    /* Empty places, until the frame is delivered. */
+    [data-about]:not([data-go]) .deliver i { opacity: 1; background: none; box-shadow: inset 0 0 0 1.5px #c9ced5; }
+    [data-about]:not([data-go]) .box { fill: #fff; stroke: #b9bfc7; }
+    [data-about]:not([data-go]) .tick { stroke-dashoffset: 1; }
+    [data-about]:not([data-go]) li i { background: #fff; box-shadow: inset 0 0 0 1.5px #c9ced5; }
+    [data-about]:not([data-go]) li::before { scale: var(--from); }
+    [data-go] .capture i { animation: about-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+    [data-go] .capture i:nth-child(1) { animation-delay: 0.2s; }
+    [data-go] .capture i:nth-child(2) { animation-delay: 0.32s; }
+    [data-go] .capture i:nth-child(3) { animation-delay: 0.44s; }
+    [data-go] .capture i:nth-child(4) { animation-delay: 0.56s; }
+    [data-go] .validate { --at: 1.75s; }
+    [data-go] li { --at: calc(0.75s + var(--i) * 1.15s); }
+    [data-go] li:last-child { --at: 3.95s; }
+    [data-go] li i { animation: about-frame 0.55s var(--at) both; }
+    [data-go] li::before { animation: about-line 0.95s calc(var(--at) + 0.2s) cubic-bezier(0.45, 0, 0.55, 1) both; }
+    li { --from: 1 0; }
+    @media (min-width: 768px) { li { --from: 0 1; } }
+    [data-go] .box { animation: about-fill 0.3s var(--at) ease-out both; }
+    [data-go] .tick { animation: about-tick 0.35s calc(var(--at) + 0.12s) ease-out both; }
+    [data-go] .deliver i { animation: about-show 0.4s ease-out both; }
+    [data-go] .deliver i:nth-child(1) { animation-delay: 3.1s; }
+    [data-go] .deliver i:nth-child(2) { animation-delay: 3s; }
+    [data-go] .deliver i:nth-child(3) { animation: about-show 0.01s 2.95s both; }
+  }
+  @keyframes about-pop { from { opacity: 0; transform: translateY(-90%) scale(0.5); } }
+  @keyframes about-frame { from { background: #fff; box-shadow: inset 0 0 0 1.5px #c9ced5; transform: none; } 45% { transform: scale(1.4); } }
+  @keyframes about-line { from { scale: var(--from); } }
+  @keyframes about-fill { from { fill: #fff; stroke: #b9bfc7; } }
+  @keyframes about-tick { from { stroke-dashoffset: 1; } }
+  @keyframes about-show { from { opacity: 1; background: transparent; box-shadow: inset 0 0 0 1.5px #c9ced5; } }
+</style>
+
+<script>
+  import { whenSeen } from '../scripts/when-seen';
+  const about = document.querySelector<HTMLElement>('[data-about]')!;
+  const lead = about.querySelector<HTMLElement>('[data-lead]')!;
+  const traveller = about.querySelector<HTMLElement>('[data-traveller]')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let trip: Animation | undefined;
+
+  /** One frame goes from "capture" to "validate", waits for its tick, and goes on to "deliver". */
+  function travel() {
+    const box = lead.getBoundingClientRect(), size = traveller.offsetWidth;
+    // Measured from the layout, so a frame that is still popping in does not shift it.
+    const at = [...lead.querySelectorAll('[data-stop-at]')].map((el) => {
+      const home = el.closest('.mini')!.getBoundingClientRect();
+      const x = el.tagName === 'svg' ? home.left + home.width / 2 : home.right - size / 2;
+      return { x: x - box.left - size / 2, y: home.top + home.height / 2 - box.top - size / 2 };
+    });
+    if (at.length < 3) return;
+    const [a, b, c] = at as [Spot, Spot, Spot];
+    const put = (p: Spot, turn = 0) => `translate(${p.x}px, ${p.y}px) rotate(${turn}deg)`;
+    const over = (p: Spot, q: Spot): Spot => ({ x: (p.x + q.x) / 2, y: Math.min(p.y, q.y) - size * 2.2 });
+    const up = 'cubic-bezier(0.3, 0.5, 0.6, 1)', down = 'cubic-bezier(0.4, 0, 0.7, 0.5)';
+    trip = traveller.animate(
+      [
+        { transform: put(a), opacity: 1, offset: 0, easing: up },
+        { transform: put(over(a, b), 90), opacity: 1, offset: 0.21, easing: down },
+        { transform: put(b, 180), opacity: 1, offset: 0.42 },
+        // Hidden behind the tick while it is checked.
+        { transform: put(b, 180), opacity: 0, offset: 0.46 },
+        { transform: put(b, 180), opacity: 0, offset: 0.56 },
+        { transform: put(b, 180), opacity: 1, offset: 0.58, easing: up },
+        { transform: put(over(b, c), 270), opacity: 1, offset: 0.79, easing: down },
+        { transform: put(c, 360), opacity: 1, offset: 1 },
+      ],
+      { duration: 1900, delay: 1050 },
+    );
+  }
+  type Spot = { x: number; y: number };
+
+  whenSeen(about);
+  if (!calm)
+    new MutationObserver(() => {
+      trip?.cancel();
+      if (about.hasAttribute('data-go')) travel();
+    }).observe(about, { attributeFilter: ['data-go'] });
+</script>

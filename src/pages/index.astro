@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import About from '../components/About.astro';
+import Scenes from '../components/Scenes.astro';
+import Contact from '../components/Contact.astro';
+import Education from '../components/Education.astro';
+import Nav from '../components/Nav.astro';
+import Skills from '../components/Skills.astro';
+import Work from '../components/Work.astro';
+---
+
+<Base>
+  <a href="#work" class="sr-only focus:not-sr-only focus:fixed focus:z-30 focus:bg-mist focus:p-3 focus:text-ink">Skip to work</a>
+
+  <Nav />
+
+  <main>
+    <Scenes />
+
+    <About />
+
+    <div class="wrap pt-8"><Work /><Skills /><Education /></div>
+    <Contact />
+  </main>
+
+</Base>
